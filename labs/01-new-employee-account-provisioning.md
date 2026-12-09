@@ -50,7 +50,7 @@ Select-Object Name,SamAccountName,Enabled,LockedOut,Title,Department,Manager,Whe
 - Manager: Morgan Reed (mreed).
 - Password change at next logon was configured.
 
-**Screenshot:** `01-jordan-lee-ad-account-investigation.jpg`
+![Jordan Lee - AD Account Investigation](../screenshots/01-jordan-lee-ad-account-investigation.jpg)
 
 ## 2. Employee Group Membership Review
 
@@ -70,7 +70,7 @@ Get-ADPrincipalGroupMembership jlee
 
 Jordan had the baseline employee group memberships but was not yet a member of GG-Legal.
 
-**Screenshot:** `02-jordan-lee-group-membership-review.jpg`
+![Jordan Lee - Group Membership](../screenshots/02-jordan-lee-group-membership-review.jpg)
 
 ## 3. Manager Group Membership Review
 
@@ -86,7 +86,7 @@ Get-ADPrincipalGroupMembership mreed
 
 Morgan Reed was a member of GG-Legal, the group used for access to the Legal contracts share.
 
-**Screenshot:** `03-morgan-reed-legal-group-membership.jpg`
+![Morgan Reed - Legal Group Membership](../screenshots/03-morgan-reed-manager-group-membership-review.jpg)
 
 ## 4. Account Enablement
 
@@ -98,7 +98,7 @@ Enabled Jordan's disabled Active Directory account.
 Enable-ADAccount jlee
 ```
 
-**Screenshot:** `04-jordan-lee-account-enabled.jpg`
+![Jordan Lee - Account Enabled](../screenshots/04-jordan-lee-account-enabled.jpg)
 
 ## 5. Legal Security Group Assignment
 
@@ -110,7 +110,7 @@ Added Jordan to the GG-Legal security group.
 Add-ADGroupMember GG-Legal -Members jlee
 ```
 
-**Screenshot:** `05-jordan-lee-legal-group-membership-added.jpg`
+![Jordan Lee - Legal Group Added](../screenshots/05-jordan-lee-legal-group-membership-added.jpg)
 
 ## 6. Post-Change Verification
 
@@ -119,9 +119,8 @@ Checked Jordan's account information and group memberships after the changes.
 **Commands:**
 
 ```powershell
-Get-ADUser jlee -Properties Enabled,ChangePasswordAtLogon,MemberOf
+Get-ADUser jlee -Properties MemberOf
 
-Get-ADPrincipalGroupMembership jlee
 ```
 
 **Verification checklist:**
@@ -131,7 +130,7 @@ Get-ADPrincipalGroupMembership jlee
 - GG-Legal membership is present.
 - Existing GG-M365-E3 and GG-Printers-HQ memberships are retained.
 
-**Screenshot:** `06-jordan-lee-final-verification.jpg`
+![Jordan Lee - Final Verification](../screenshots/06-jordan-lee-account-verification.jpg)
 
 ## 7. Work Notes
 
