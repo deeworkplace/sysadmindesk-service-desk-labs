@@ -2,9 +2,9 @@
 
 ## Overview
 
-**Platform:** SysAdminDesk  
+**Platform:** SysAdminDesk (ticket scenario)  
 **Category:** Service Desk / User Provisioning  
-**Tools:** Active Directory, PowerShell  
+**Tools:** Active Directory Users and Computers, PowerShell  
 **Environment:** Windows Server / Active Directory  
 **Status:** Completed
 
@@ -14,7 +14,7 @@ A new paralegal, Jordan Lee, was scheduled to start in the Legal department at N
 
 The requester also indicated that Jordan needed access to the Legal contracts shared folder.
 
-The ticket required investigating the account, identifying missing access, enabling the account, assigning the appropriate security group, and verifying the changes.
+The ticket required investigating the account, reviewing group memberships, identifying missing access, enabling the account, assigning the appropriate security group, and verifying the changes.
 
 ## Ticket Information
 
@@ -30,63 +30,65 @@ The ticket required investigating the account, identifying missing access, enabl
 | Username | jlee |
 | Job title | Paralegal |
 
-## 1. Initial Investigation
+## 1. Initial Account Investigation
 
-Used PowerShell to retrieve the employee's Active Directory account information.
+Retrieved Jordan's Active Directory account information using PowerShell.
 
 **Command:**
 
 ```powershell
-Get-ADUser jlee -Properties *
+Get-ADUser jlee -Properties Enabled,LockedOut,Title,Department,Manager,WhenCreated,PasswordLastSet |
+Select-Object Name,SamAccountName,Enabled,LockedOut,Title,Department,Manager,WhenCreated,PasswordLastSet
 ```
 
 **Findings:**
 
 - Account was disabled.
 - Account was not locked out.
-- Password change at next logon was enabled.
 - Department: Legal.
 - Job title: Paralegal.
 - Manager: Morgan Reed (mreed).
-- No recorded successful logon.
-- Existing group memberships:
-  - GG-M365-E3
-  - GG-Printers-HQ
+- Password change at next logon was configured.
 
 **Screenshot:** `01-jordan-lee-ad-account-investigation.jpg`
 
-## 2. Group Membership Investigation
+## 2. Employee Group Membership Review
 
-Reviewed the employee's existing group memberships and compared them with the manager's memberships.
+Reviewed Jordan's existing Active Directory group memberships.
 
-**Commands:**
+**Command:**
 
 ```powershell
 Get-ADPrincipalGroupMembership jlee
-
-Get-ADPrincipalGroupMembership mreed
-```
-
-The manager, Morgan Reed, was identified as a member of GG-Legal.
-
-Inspected the GG-Legal group:
-
-```powershell
-Get-ADGroup "GG-Legal" -Properties Description,GroupScope,GroupCategory
 ```
 
 **Findings:**
 
-- Group name: GG-Legal
-- Group category: Security
-- Group scope: Global
-- Description: Legal team: contracts share
+- GG-M365-E3
+- GG-Printers-HQ
+- Domain Users
 
-Jordan was not a member of GG-Legal, the group designated for access to the Legal contracts share.
+Jordan had the baseline employee group memberships but was not yet a member of GG-Legal.
 
-**Screenshot:** `03-jordan-lee-manager-group-membership-review.jpg`
+**Screenshot:** `02-jordan-lee-group-membership-review.jpg`
 
-## 3. Account Provisioning
+## 3. Manager Group Membership Review
+
+Reviewed Morgan Reed's Active Directory group memberships.
+
+**Command:**
+
+```powershell
+Get-ADPrincipalGroupMembership mreed
+```
+
+**Finding:**
+
+Morgan Reed was a member of GG-Legal, the group used for access to the Legal contracts share.
+
+**Screenshot:** `03-morgan-reed-legal-group-membership.jpg`
+
+## 4. Account Enablement
 
 Enabled Jordan's disabled Active Directory account.
 
@@ -98,7 +100,7 @@ Enable-ADAccount jlee
 
 **Screenshot:** `04-jordan-lee-account-enabled.jpg`
 
-## 4. Security Group Assignment
+## 5. Legal Security Group Assignment
 
 Added Jordan to the GG-Legal security group.
 
@@ -108,28 +110,30 @@ Added Jordan to the GG-Legal security group.
 Add-ADGroupMember GG-Legal -Members jlee
 ```
 
-This assigned the group membership designated for the Legal contracts share.
-
 **Screenshot:** `05-jordan-lee-legal-group-membership-added.jpg`
 
-## 5. Post-Change Verification
+## 6. Post-Change Verification
 
-Retrieved the account information to verify the provisioning changes.
+Checked Jordan's account information and group memberships after the changes.
 
-**Command:**
+**Commands:**
 
 ```powershell
 Get-ADUser jlee -Properties Enabled,ChangePasswordAtLogon,MemberOf
+
+Get-ADPrincipalGroupMembership jlee
 ```
 
-**Expected verification results:**
+**Verification checklist:**
 
-- Enabled: True
-- ChangePasswordAtLogon: True
-- GG-Legal membership present.
-- Existing GG-M365-E3 and GG-Printers-HQ memberships retained.
+- Account is enabled.
+- Password change requirement remains configured.
+- GG-Legal membership is present.
+- Existing GG-M365-E3 and GG-Printers-HQ memberships are retained.
 
-## 6. Work Notes
+**Screenshot:** `06-jordan-lee-final-verification.jpg`
+
+## 7. Work Notes
 
 **CAUSE:**
 
@@ -141,13 +145,13 @@ Enabled Jordan's Active Directory account and added the account to GG-Legal.
 
 **CHECK:**
 
-Verified that the account is enabled, the password change requirement remains enabled, and GG-Legal membership is present.
+Verified that the account is enabled and the required GG-Legal membership is present. Existing baseline group memberships were retained.
 
 **FOLLOW UP:**
 
 Jordan must sign in using the temporary password provided by HR and create a new password when prompted. After signing in, the employee should verify access to the Legal contracts share and report any access issues through the ticket.
 
-## 7. Resolution
+## 8. Resolution
 
 **Resolution code:** Configuration corrected
 
@@ -164,6 +168,7 @@ Jordan must sign in using the temporary password provided by HR and create a new
 - User account enablement
 - Security group membership management
 - Access provisioning
+- Group membership review
 - Post-change verification
 - Service Desk ticket documentation
 - User-facing resolution communication
@@ -172,4 +177,4 @@ Jordan must sign in using the temporary password provided by HR and create a new
 
 This exercise demonstrated a new employee provisioning workflow using Active Directory and PowerShell.
 
-It reinforced the importance of investigating account status, reviewing existing group memberships, identifying the appropriate access group, performing authorized changes, and verifying the results before resolving a ticket.
+It reinforced the importance of investigating account status, reviewing existing group memberships, identifying missing access, performing the required changes, and verifying the results before resolving a ticket.
